@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alexa Voice Assistant</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1>🎤 Alexa Voice Assistant</h1>
+            <p>Powered by AWS Strands & Nova Premiere</p>
+        </header>
+
+        <main class="chat-container">
+            <div class="chat-history" id="chatHistory">
+                <div class="welcome-message">
+                    <div class="message assistant-message">
+                        <div class="message-content">
+                            <p>Hello! I'm your AI voice assistant. You can type your message or click the microphone button to speak with me. How can I help you today?</p>
+                        </div>
+                        <div class="message-time">Just now</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <div class="input-container">
+                    <input 
+                        type="text" 
+                        id="textInput" 
+                        placeholder="Type your message or click the mic to speak..."
+                        maxlength="1000"
+                    >
+                    <button id="sendButton" class="send-button" title="Send message">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22,2 15,22 11,13 2,9"></polygon>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="voice-controls">
+                    <button id="micButton" class="mic-button" title="Click to speak">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                            <line x1="12" y1="19" x2="12" y2="23"></line>
+                            <line x1="8" y1="23" x2="16" y2="23"></line>
+                        </svg>
+                        <span class="mic-text">Speak</span>
+                    </button>
+                    
+                    <button id="clearButton" class="clear-button" title="Clear conversation">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3,6 5,6 21,6"></polyline>
+                            <path d="M19,6v14a2,2,0,0,1-2,2H7a2,2,0,0,1-2-2V6m3,0V4a2,2,0,0,1,2-2h4a2,2,0,0,1,2,2V6"></path>
+                        </svg>
+                        <span>Clear</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="status-indicator" id="statusIndicator">
+                <div class="status-content">
+                    <span class="status-text" id="statusText">Ready</span>
+                    <div class="status-dots" id="statusDots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="app-footer">
+            <div class="footer-info">
+                <span>Multi-Agent AI • Safety Validated • Voice Enabled</span>
+                <button id="healthButton" class="health-button" title="System Health">
+                    <span class="health-indicator" id="healthIndicator">●</span>
+                    <span>System Status</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Audio element for response playback -->
+    <audio id="responseAudio" preload="none"></audio>
+
+    <!-- Health modal -->
+    <div id="healthModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>System Health</h3>
+                <button class="modal-close" id="closeHealthModal">&times;</button>
+            </div>
+            <div class="modal-body" id="healthModalBody">
+                Loading...
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
