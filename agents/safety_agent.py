@@ -60,13 +60,38 @@ class SafetyAgent:
         
         if self.guardrail_ids:
             try:
-                self.bedrock_client = boto3.client(
-                    'bedrock-runtime',
-                    region_name=self.settings.aws_region,
-                    aws_access_key_id=self.settings.aws_access_key_id,
-                    aws_secret_access_key=self.settings.aws_secret_access_key
-                )
+                # Check if we have explicit credentials in .env
+                if self.settings.aws_access_key_id and self.settings.aws_secret_access_key:
+                    logger.info(f"Using explicit AWS credentials from .env file")
+                    logger.info(f"Access Key: {self.settings.aws_access_key_id[:10]}...")
+                    self.bedrock_client = boto3.client(
+                        'bedrock-runtime',
+                        region_name=self.settings.aws_region,
+                        aws_access_key_id=self.settings.aws_access_key_id,
+                        aws_secret_access_key=self.settings.aws_secret_access_key
+                    )
+                else:
+                    logger.warning("No explicit AWS credentials in .env, using default credential chain")
+                    self.bedrock_client = boto3.client(
+                        'bedrock-runtime',
+                        region_name=self.settings.aws_region
+                    )
+                
                 logger.info(f"Initialized AWS Bedrock guardrails with IDs: {', '.join(self.guardrail_ids)}")
+                
+                # Test the credentials by making a simple call
+                try:
+                    # Try to call the guardrail with a test message
+                    test_response = self.bedrock_client.apply_guardrail(
+                        guardrailIdentifier=self.guardrail_ids[0],
+                        guardrailVersion="DRAFT",
+                        source="INPUT",
+                        content=[{'text': {'text': 'Hello world'}}]
+                    )
+                    logger.info(f"✅ Guardrail test successful: {test_response.get('action', 'NONE')}")
+                except Exception as test_error:
+                    logger.error(f"❌ Guardrail test failed: {test_error}")
+                    
             except Exception as e:
                 logger.error(f"Failed to initialize Bedrock guardrails: {e}")
                 self.bedrock_client = None
@@ -246,6 +271,7 @@ class SafetyAgent:
         
         for guardrail_id in self.guardrail_ids:
             try:
+                logger.info(f"🛡️ Calling Bedrock guardrail {guardrail_id} for text: {text[:50]}...")
                 response = self.bedrock_client.apply_guardrail(
                     guardrailIdentifier=guardrail_id,
                     guardrailVersion="DRAFT",  # Use DRAFT or specific version
@@ -258,6 +284,7 @@ class SafetyAgent:
                         }
                     ]
                 )
+                logger.info(f"🛡️ Guardrail {guardrail_id} response: {response.get('action', 'NONE')}")
                 
                 all_responses.append({
                     "guardrail_id": guardrail_id,

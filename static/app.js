@@ -262,9 +262,14 @@ class VoiceAssistant {
         this.stopSpeech();
         
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = 0.9;
-        utterance.pitch = 1.0;
+        
+        // Configure for female voice
+        utterance.rate = 0.85;        // Slightly slower, more natural
+        utterance.pitch = 1.2;       // Higher pitch for female voice
         utterance.volume = 0.8;
+        
+        // Try to select a female voice
+        this.setFemaleVoice(utterance);
         
         utterance.onstart = () => {
             this.isSpeaking = true;
@@ -283,6 +288,66 @@ class VoiceAssistant {
         };
         
         this.synthesis.speak(utterance);
+    }
+    
+    setFemaleVoice(utterance) {
+        // Get available voices
+        const voices = this.synthesis.getVoices();
+        
+        // Preferred female voice names (common across browsers)
+        const femaleVoiceNames = [
+            'Microsoft Zira Desktop',     // Windows
+            'Microsoft Aria Online',      // Windows 11
+            'Google UK English Female',   // Chrome
+            'Alex',                       // macOS (can be female)
+            'Samantha',                   // macOS
+            'Victoria',                   // macOS
+            'Karen',                      // macOS
+            'Moira',                      // macOS
+            'Tessa',                      // macOS
+            'Veena',                      // macOS
+            'Fiona',                      // macOS
+            'Female'                      // Generic
+        ];
+        
+        // Try to find a female voice
+        let selectedVoice = null;
+        
+        // First, try exact matches
+        for (const voiceName of femaleVoiceNames) {
+            selectedVoice = voices.find(voice => 
+                voice.name.includes(voiceName) || 
+                voice.name.toLowerCase().includes(voiceName.toLowerCase())
+            );
+            if (selectedVoice) break;
+        }
+        
+        // If no exact match, try to find voices with "female" in the name
+        if (!selectedVoice) {
+            selectedVoice = voices.find(voice => 
+                voice.name.toLowerCase().includes('female') ||
+                voice.name.toLowerCase().includes('woman') ||
+                voice.name.toLowerCase().includes('aria') ||
+                voice.name.toLowerCase().includes('zira') ||
+                voice.name.toLowerCase().includes('samantha')
+            );
+        }
+        
+        // If still no match, prefer voices from certain languages known to have female defaults
+        if (!selectedVoice) {
+            selectedVoice = voices.find(voice => 
+                voice.lang.startsWith('en-') && 
+                (voice.name.includes('Google') || voice.name.includes('Microsoft'))
+            );
+        }
+        
+        // Set the selected voice
+        if (selectedVoice) {
+            utterance.voice = selectedVoice;
+            console.log('Selected female voice:', selectedVoice.name);
+        } else {
+            console.log('No specific female voice found, using default');
+        }
     }
     
     stopSpeech() {

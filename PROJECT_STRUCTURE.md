@@ -1,9 +1,9 @@
-# 📁 Project Structure
+# 📁 Enhanced Strands Voice Bot Project Structure
 
 ```
-alexa-voice-assistant/
-├── 📄 README.md                    # Comprehensive project documentation
-├── 📄 requirements.txt             # Python dependencies
+alexa-voice-assistant/ (Voice Bot with 2 Agents - Branch: voice-bot-2-agents)
+├── 📄 README.md                    # Enhanced project documentation
+├── 📄 requirements.txt             # Strands framework dependencies
 ├── 📄 .env.example                 # Environment configuration template
 ├── 📄 .gitignore                   # Git ignore rules
 ├── 📄 Dockerfile                   # Docker container configuration
@@ -13,11 +13,11 @@ alexa-voice-assistant/
 ├── 📄 test_system.py               # System integration tests
 ├── 📄 PROJECT_STRUCTURE.md         # This file
 │
-├── 📁 agents/                      # Multi-agent system components
+├── 📁 agents/                      # Enhanced Strands Multi-Agent System
 │   ├── 📄 __init__.py             # Agent module exports
-│   ├── 📄 chat_agent.py           # ChatAgent with Nova Premiere
-│   ├── 📄 safety_agent.py         # SafetyAgent with guardrails
-│   └── 📄 orchestrator.py         # Multi-agent orchestrator
+│   ├── 📄 chat_agent.py           # Strands ChatAgent with Nova Premiere
+│   ├── 📄 safety_agent.py         # Strands SafetyAgent with Bedrock Guardrails
+│   └── 📄 orchestrator.py         # Enhanced Strands Multi-Agent Orchestrator v2.0
 │
 ├── 📁 config/                      # Configuration management
 │   └── 📄 __init__.py             # Settings and configuration
@@ -43,44 +43,53 @@ alexa-voice-assistant/
     └── 📄 start.bat               # Windows startup script
 ```
 
-## 🧩 Component Overview
+## 🧩 Enhanced Strands Component Overview
 
 ### Core Application (`app.py`, `main.py`)
-- **FastAPI Backend**: RESTful API with async processing
+- **FastAPI Backend**: RESTful API with async Strands agent processing
 - **Static File Serving**: HTML, CSS, JavaScript assets
-- **Health Monitoring**: System status endpoints
-- **Error Handling**: Comprehensive error management
+- **Health Monitoring**: Enhanced system status with agent metrics
+- **Error Handling**: Comprehensive error management with Strands integration
 
-### Multi-Agent System (`agents/`)
-- **ChatAgent**: Nova Premiere integration for conversational AI
-- **SafetyAgent**: Content validation with Strands guardrails
-- **Orchestrator**: Coordinates agent workflow and session management
+### Enhanced Strands Multi-Agent System (`agents/`)
+- **ChatAgent**: Strands-powered conversational AI with Nova Premiere
+- **SafetyAgent**: Strands-powered content validation with Bedrock Guardrails
+- **Orchestrator v2.0**: Enhanced Strands multi-agent coordinator with analytics
+  - Agent performance metrics
+  - Processing stage tracking
+  - Session analytics
+  - Real-time health monitoring
 
 ### Web Interface (`templates/`, `static/`)
 - **Responsive Design**: Modern, accessible chat interface
 - **Voice Integration**: Web Speech API for input/output
 - **Real-time Updates**: Dynamic status indicators and feedback
 - **Cross-browser Support**: Compatible with modern browsers
+- **Agent Status Display**: Shows Strands agent processing stages
 
 ### Configuration (`config/`)
 - **Environment Management**: Settings from environment variables
-- **Model Configuration**: Nova Premiere parameters
+- **Strands Model Configuration**: Nova Premiere and Bedrock parameters
 - **Security Settings**: AWS credentials and timeouts
+- **Agent Configuration**: Strands-specific settings
 
 ### Data Models (`models/`)
 - **API Schemas**: Pydantic models for request/response validation
 - **Type Safety**: Comprehensive type hints throughout
 - **Documentation**: Auto-generated API documentation
+- **Strands Metadata**: Enhanced response models with agent metrics
 
 ### Utilities (`utils/`)
 - **Error Handling**: Centralized error management
 - **Conversation Management**: Session and context utilities
 - **Logging**: Structured logging configuration
+- **Strands Integration**: Helper functions for agent coordination
 
 ### Deployment (`Dockerfile`, `docker-compose.yml`, `scripts/`)
 - **Containerization**: Docker setup for easy deployment
 - **Automation**: Startup scripts for different platforms
 - **Environment**: Production-ready configuration
+- **Strands Optimization**: Container optimized for multi-agent processing
 
 ## 🔄 Data Flow
 
