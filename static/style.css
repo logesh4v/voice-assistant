@@ -124,6 +124,45 @@ body {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
+/* Markdown formatting within messages */
+.message-content strong {
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.message-content em {
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+.message-content ul {
+    margin: 0.5rem 0;
+    padding-left: 1.5rem;
+}
+
+.message-content li {
+    margin: 0.25rem 0;
+    line-height: 1.4;
+}
+
+.message-content code {
+    background: rgba(0, 0, 0, 0.1);
+    padding: 0.2rem 0.4rem;
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9em;
+}
+
+.message-content h1, .message-content h2, .message-content h3 {
+    margin: 0.5rem 0;
+    color: var(--primary-color);
+}
+
+.message-content p {
+    margin: 0.5rem 0;
+    line-height: 1.5;
+}
+
 .message-time {
     font-size: 0.75rem;
     color: var(--text-muted);

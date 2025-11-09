@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Markdown Test</title>
+</head>
+<body>
+    <div id="output"></div>
+    
+    <script>
+        // Test the markdown parsing function
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function parseMarkdown(text) {
+            // Simple markdown parser for common formatting
+            let html = escapeHtml(text);
+            
+            // Bold text: **text** or __text__
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            html = html.replace(/__(.*?)__/g, '<strong>$1</strong>');
+            
+            // Italic text: *text* or _text_
+            html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            html = html.replace(/_(.*?)_/g, '<em>$1</em>');
+            
+            // Code: `code`
+            html = html.replace(/`(.*?)`/g, '<code>$1</code>');
+            
+            // Line breaks: Convert \n to <br>
+            html = html.replace(/\n/g, '<br>');
+            
+            // Lists: Convert - item to bullet points
+            html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
+            
+            // Wrap consecutive <li> elements in <ul>
+            html = html.replace(/(<li>.*<\/li>)/gs, (match) => {
+                return '<ul>' + match + '</ul>';
+            });
+            
+            // Headers: # Header
+            html = html.replace(/^### (.*$)/gm, '<h3>$1</h3>');
+            html = html.replace(/^## (.*$)/gm, '<h2>$1</h2>');
+            html = html.replace(/^# (.*$)/gm, '<h1>$1</h1>');
+            
+            // Paragraphs: Split by double line breaks
+            const paragraphs = html.split(/\n\s*\n/);
+            html = paragraphs.map(p => {
+                p = p.trim();
+                if (p && !p.startsWith('<') && !p.includes('<li>') && !p.includes('<h')) {
+                    return `<p>${p}</p>`;
+                }
+                return p;
+            }).join('\n');
+            
+            return html;
+        }
+        
+        // Test with sample markdown
+        const testMarkdown = `**Temperature:** 25.79°C (feels like 26.38°C)
+**Conditions:** Broken Clouds
+**Humidity:** 75%
+
+Here's a quick peek at the next few days:
+- **Sunday, November 2:** Temps will range from 25°C to 25°C
+- **Monday, November 3:** Temperatures will be between 22°C and 30°C
+- **Tuesday, November 4:** Light rain expected`;
+        
+        const result = parseMarkdown(testMarkdown);
+        document.getElementById('output').innerHTML = result;
+        
+        console.log('Input:', testMarkdown);
+        console.log('Output:', result);
+    </script>
+</body>
+</html>

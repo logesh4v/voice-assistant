@@ -5,7 +5,9 @@
 
 class VoiceAssistant {
     constructor() {
-        this.sessionId = this.generateSessionId();
+        // Try to restore session from localStorage, or generate new one
+        this.sessionId = localStorage.getItem('voiceAssistantSessionId') || this.generateSessionId();
+        localStorage.setItem('voiceAssistantSessionId', this.sessionId);
         this.isListening = false;
         this.isSpeaking = false;
         this.isProcessing = false;
@@ -241,9 +243,20 @@ class VoiceAssistant {
         const now = new Date();
         const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         
+        // For assistant messages, parse markdown. For user messages, escape HTML
+        const processedContent = sender === 'assistant' ? 
+            this.parseMarkdown(content) : 
+            `<p>${this.escapeHtml(content)}</p>`;
+            
+        // Debug: Log markdown processing for assistant messages
+        if (sender === 'assistant') {
+            console.log('Original content:', content);
+            console.log('Processed content:', processedContent);
+        }
+        
         messageDiv.innerHTML = `
             <div class="message-content">
-                <p>${this.escapeHtml(content)}</p>
+                ${processedContent}
             </div>
             <div class="message-time">${timeString}</div>
         `;
@@ -261,7 +274,10 @@ class VoiceAssistant {
         // Stop any current speech
         this.stopSpeech();
         
-        const utterance = new SpeechSynthesisUtterance(text);
+        // Clean markdown for speech synthesis
+        const cleanText = this.cleanTextForSpeech(text);
+        
+        const utterance = new SpeechSynthesisUtterance(cleanText);
         
         // Configure for female voice
         utterance.rate = 0.85;        // Slightly slower, more natural
@@ -382,6 +398,7 @@ class VoiceAssistant {
                 
                 // Generate new session ID
                 this.sessionId = this.generateSessionId();
+                localStorage.setItem('voiceAssistantSessionId', this.sessionId);
                 console.log('Conversation cleared, new session:', this.sessionId);
                 
             } else {
@@ -456,6 +473,107 @@ class VoiceAssistant {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
+    }
+    
+    parseMarkdown(text) {
+        // Enhanced markdown parser for better formatting
+        let html = this.escapeHtml(text);
+        
+        // Convert line breaks first
+        html = html.replace(/\r\n/g, '\n');
+        html = html.replace(/\r/g, '\n');
+        
+        // Headers: # Header (do this before other processing)
+        html = html.replace(/^### (.*$)/gm, '<h3>$1</h3>');
+        html = html.replace(/^## (.*$)/gm, '<h2>$1</h2>');
+        html = html.replace(/^# (.*$)/gm, '<h1>$1</h1>');
+        
+        // Bold text: **text** (process first to avoid conflicts)
+        html = html.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
+        html = html.replace(/__([^_\n]+?)__/g, '<strong>$1</strong>');
+        
+        // Italic text: *text* (simple approach, process after bold)
+        html = html.replace(/\*([^*\n<]+?)\*/g, '<em>$1</em>');
+        html = html.replace(/_([^_\n<]+?)_/g, '<em>$1</em>');
+        
+        // Code: `code`
+        html = html.replace(/`([^`\n]+?)`/g, '<code>$1</code>');
+        
+        // Lists: Convert - item to bullet points (handle indentation)
+        html = html.replace(/^(\s*)- (.+)$/gm, '$1<li>$2</li>');
+        
+        // Wrap consecutive <li> elements in <ul> (improved)
+        html = html.replace(/(<li>.*?<\/li>(?:\n<li>.*?<\/li>)*)/gs, '<ul>$1</ul>');
+        
+        // Clean up extra newlines in lists
+        html = html.replace(/<\/li>\n<li>/g, '</li><li>');
+        
+        // Convert remaining single line breaks to <br>
+        html = html.replace(/\n(?!<\/?(ul|li|h[1-6]|p))/g, '<br>');
+        
+        // Handle paragraphs: Split by double line breaks
+        const sections = html.split(/\n\s*\n/);
+        html = sections.map(section => {
+            section = section.trim();
+            // Don't wrap if it's already HTML tags or empty
+            if (!section || section.startsWith('<') || section.includes('<li>') || section.includes('<h')) {
+                return section;
+            }
+            // Don't wrap single line breaks that are now <br>
+            if (section.includes('<br>') && !section.includes('<strong>') && !section.includes('<em>')) {
+                return `<p>${section}</p>`;
+            }
+            return section;
+        }).filter(s => s).join('\n\n');
+        
+        // Clean up extra spaces and newlines
+        html = html.replace(/\n{3,}/g, '\n\n');
+        html = html.replace(/\s+<\/li>/g, '</li>');
+        html = html.replace(/<li>\s+/g, '<li>');
+        
+        return html;
+    }
+    
+    cleanTextForSpeech(text) {
+        // Remove markdown formatting for better speech synthesis
+        let cleanText = text;
+        
+        // Remove bold and italic markers
+        cleanText = cleanText.replace(/\*\*([^*]+?)\*\*/g, '$1');  // **bold** -> bold
+        cleanText = cleanText.replace(/__([^_]+?)__/g, '$1');      // __bold__ -> bold
+        cleanText = cleanText.replace(/\*([^*]+?)\*/g, '$1');      // *italic* -> italic
+        cleanText = cleanText.replace(/_([^_]+?)_/g, '$1');        // _italic_ -> italic
+        
+        // Remove code markers
+        cleanText = cleanText.replace(/`([^`]+?)`/g, '$1');        // `code` -> code
+        
+        // Convert bullet points to spoken format
+        cleanText = cleanText.replace(/^- /gm, '• ');              // - item -> • item
+        cleanText = cleanText.replace(/^\s*- /gm, '• ');           // indented - item -> • item
+        
+        // Remove headers markers but keep the text
+        cleanText = cleanText.replace(/^#{1,6}\s+/gm, '');         // # Header -> Header
+        
+        // Clean up extra whitespace and line breaks
+        cleanText = cleanText.replace(/\n{3,}/g, '\n\n');         // Multiple newlines -> double
+        cleanText = cleanText.replace(/\s+/g, ' ');                // Multiple spaces -> single
+        cleanText = cleanText.trim();
+        
+        // Add natural pauses for better speech flow
+        cleanText = cleanText.replace(/\n\n/g, '. ');              // Paragraph breaks -> pauses
+        cleanText = cleanText.replace(/\n/g, ', ');                // Line breaks -> short pauses
+        
+        // Fix common speech issues
+        cleanText = cleanText.replace(/°C/g, ' degrees Celsius');  // °C -> degrees Celsius
+        cleanText = cleanText.replace(/°F/g, ' degrees Fahrenheit'); // °F -> degrees Fahrenheit
+        cleanText = cleanText.replace(/m\/s/g, ' meters per second'); // m/s -> meters per second
+        cleanText = cleanText.replace(/hPa/g, ' hectopascals');     // hPa -> hectopascals
+        cleanText = cleanText.replace(/%/g, ' percent');            // % -> percent
+        
+        // Remove emojis for cleaner speech
+        cleanText = cleanText.replace(/[\u{1F600}-\u{1F64F}]|[\u{1F300}-\u{1F5FF}]|[\u{1F680}-\u{1F6FF}]|[\u{1F1E0}-\u{1F1FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]/gu, '');
+        
+        return cleanText;
     }
 }
 

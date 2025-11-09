@@ -66,12 +66,42 @@ class SessionInfo(BaseModel):
     has_conversation_context: Optional[bool] = Field(None, description="Whether session has conversation context")
 
 
+class AgentHealthInfo(BaseModel):
+    """Individual agent health information"""
+    status: str = Field(..., description="Agent status")
+    type: str = Field(..., description="Agent type")
+    specialization: str = Field(..., description="Agent specialization")
+    total_requests: Optional[int] = Field(None, description="Total requests processed")
+    success_rate: Optional[float] = Field(None, description="Success rate percentage")
+    avg_response_time: Optional[float] = Field(None, description="Average response time")
+    last_request: Optional[str] = Field(None, description="Last request timestamp")
+    model: Optional[str] = Field(None, description="AI model used")
+    guardrails: Optional[int] = Field(None, description="Number of guardrails (for safety agent)")
+
+
+class OrchestratorInfo(BaseModel):
+    """Orchestrator information"""
+    type: str = Field(..., description="Orchestrator type")
+    agent_count: int = Field(..., description="Number of agents")
+    processing_stages: List[str] = Field(..., description="Processing stages")
+    routing_enabled: Optional[bool] = Field(None, description="Whether routing is enabled")
+    session_cleanup_active: bool = Field(..., description="Whether session cleanup is active")
+
+
 class HealthResponse(BaseModel):
-    """Health check response model"""
+    """Enhanced health check response model"""
     status: str = Field(..., description="System status")
+    framework: Optional[str] = Field(None, description="Framework name")
+    version: Optional[str] = Field(None, description="System version")
+    uptime_seconds: Optional[float] = Field(None, description="System uptime in seconds")
     active_sessions: Optional[int] = Field(None, description="Number of active sessions")
+    total_requests: Optional[int] = Field(None, description="Total requests processed")
+    successful_requests: Optional[int] = Field(None, description="Successful requests")
+    failed_requests: Optional[int] = Field(None, description="Failed requests")
+    overall_success_rate: Optional[float] = Field(None, description="Overall success rate percentage")
     total_safety_incidents: Optional[int] = Field(None, description="Total safety incidents")
     safety_violation_types: Optional[Dict[str, int]] = Field(None, description="Safety violation type counts")
-    agents: Optional[Dict[str, str]] = Field(None, description="Agent status")
+    agents: Optional[Dict[str, AgentHealthInfo]] = Field(None, description="Agent health information")
+    orchestrator: Optional[OrchestratorInfo] = Field(None, description="Orchestrator information")
     timestamp: str = Field(..., description="Health check timestamp")
     error: Optional[str] = Field(None, description="Error message if status is error")

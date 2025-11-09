@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Markdown Parser</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .input { background: #f5f5f5; padding: 10px; margin: 10px 0; }
+        .output { background: #e8f5e9; padding: 10px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>Markdown Parser Debug Test</h1>
+    
+    <div class="test-section">
+        <h2>Test 1: Weather Response</h2>
+        <div class="input">
+            <strong>Input:</strong><br>
+            <pre id="input1"></pre>
+        </div>
+        <div class="output">
+            <strong>Output:</strong><br>
+            <div id="output1"></div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test 2: Simple Bold and Bullets</h2>
+        <div class="input">
+            <strong>Input:</strong><br>
+            <pre id="input2"></pre>
+        </div>
+        <div class="output">
+            <strong>Output:</strong><br>
+            <div id="output2"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Copy the exact parseMarkdown function from app.js
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function parseMarkdown(text) {
+            // Enhanced markdown parser for better formatting
+            let html = escapeHtml(text);
+            
+            // Convert line breaks first
+            html = html.replace(/\r\n/g, '\n');
+            html = html.replace(/\r/g, '\n');
+            
+            // Headers: # Header (do this before other processing)
+            html = html.replace(/^### (.*$)/gm, '<h3>$1</h3>');
+            html = html.replace(/^## (.*$)/gm, '<h2>$1</h2>');
+            html = html.replace(/^# (.*$)/gm, '<h1>$1</h1>');
+            
+            // Bold text: **text** (process first to avoid conflicts)
+            html = html.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
+            html = html.replace(/__([^_\n]+?)__/g, '<strong>$1</strong>');
+            
+            // Italic text: *text* (simple approach, process after bold)
+            html = html.replace(/\*([^*\n<]+?)\*/g, '<em>$1</em>');
+            html = html.replace(/_([^_\n<]+?)_/g, '<em>$1</em>');
+            
+            // Code: `code`
+            html = html.replace(/`([^`\n]+?)`/g, '<code>$1</code>');
+            
+            // Lists: Convert - item to bullet points (handle indentation)
+            html = html.replace(/^(\s*)- (.+)$/gm, '$1<li>$2</li>');
+            
+            // Wrap consecutive <li> elements in <ul> (improved)
+            html = html.replace(/(<li>.*?<\/li>(?:\n<li>.*?<\/li>)*)/gs, '<ul>$1</ul>');
+            
+            // Clean up extra newlines in lists
+            html = html.replace(/<\/li>\n<li>/g, '</li><li>');
+            
+            // Convert remaining single line breaks to <br>
+            html = html.replace(/\n(?!<\/?(ul|li|h[1-6]|p))/g, '<br>');
+            
+            // Handle paragraphs: Split by double line breaks
+            const sections = html.split(/\n\s*\n/);
+            html = sections.map(section => {
+                section = section.trim();
+                // Don't wrap if it's already HTML tags or empty
+                if (!section || section.startsWith('<') || section.includes('<li>') || section.includes('<h')) {
+                    return section;
+                }
+                // Don't wrap single line breaks that are now <br>
+                if (section.includes('<br>') && !section.includes('<strong>') && !section.includes('<em>')) {
+                    return `<p>${section}</p>`;
+                }
+                return section;
+            }).filter(s => s).join('\n\n');
+            
+            // Clean up extra spaces and newlines
+            html = html.replace(/\n{3,}/g, '\n\n');
+            html = html.replace(/\s+<\/li>/g, '</li>');
+            html = html.replace(/<li>\s+/g, '<li>');
+            
+            return html;
+        }
+        
+        // Test cases
+        const test1 = `**Current Weather:**
+- **Temperature:** 25.79°C (feels like 26.38°C)
+- **Conditions:** Broken Clouds
+- **Humidity:** 75%
+
+**3-Day Forecast:**
+- **Sunday:** 25°C - Overcast
+- **Monday:** 22°C - 30°C - Overcast
+- **Tuesday:** Light Rain expected`;
+
+        const test2 = `**Bold Text** and normal text
+- First bullet point
+- **Second bold bullet**
+- Third normal bullet`;
+        
+        // Run tests
+        document.getElementById('input1').textContent = test1;
+        document.getElementById('output1').innerHTML = parseMarkdown(test1);
+        
+        document.getElementById('input2').textContent = test2;
+        document.getElementById('output2').innerHTML = parseMarkdown(test2);
+        
+        // Log to console
+        console.log('Test 1 Input:', test1);
+        console.log('Test 1 Output:', parseMarkdown(test1));
+        console.log('Test 2 Input:', test2);
+        console.log('Test 2 Output:', parseMarkdown(test2));
+    </script>
+</body>
+</html>

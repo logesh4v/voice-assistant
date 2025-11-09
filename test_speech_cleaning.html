@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Speech Cleaning Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .before, .after { background: #f5f5f5; padding: 10px; margin: 10px 0; }
+        button { padding: 10px 20px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Speech Text Cleaning Test</h1>
+    
+    <div class="test-section">
+        <h2>Weather Response Example</h2>
+        
+        <div class="before">
+            <strong>Before Cleaning (Raw Markdown):</strong><br>
+            <pre id="beforeText"></pre>
+        </div>
+        
+        <div class="after">
+            <strong>After Cleaning (For Speech):</strong><br>
+            <pre id="afterText"></pre>
+        </div>
+        
+        <button onclick="speakBefore()">🔊 Speak Before (Bad)</button>
+        <button onclick="speakAfter()">🔊 Speak After (Good)</button>
+        <button onclick="stopSpeech()">⏹️ Stop</button>
+    </div>
+    
+    <script>
+        // Copy the cleanTextForSpeech function
+        function cleanTextForSpeech(text) {
+            let cleanText = text;
+            
+            // Remove bold and italic markers
+            cleanText = cleanText.replace(/\*\*([^*]+?)\*\*/g, '$1');
+            cleanText = cleanText.replace(/__([^_]+?)__/g, '$1');
+            cleanText = cleanText.replace(/\*([^*]+?)\*/g, '$1');
+            cleanText = cleanText.replace(/_([^_]+?)_/g, '$1');
+            
+            // Remove code markers
+            cleanText = cleanText.replace(/`([^`]+?)`/g, '$1');
+            
+            // Convert bullet points to spoken format
+            cleanText = cleanText.replace(/^- /gm, '• ');
+            cleanText = cleanText.replace(/^\s*- /gm, '• ');
+            
+            // Remove headers markers but keep the text
+            cleanText = cleanText.replace(/^#{1,6}\s+/gm, '');
+            
+            // Clean up extra whitespace and line breaks
+            cleanText = cleanText.replace(/\n{3,}/g, '\n\n');
+            cleanText = cleanText.replace(/\s+/g, ' ');
+            cleanText = cleanText.trim();
+            
+            // Add natural pauses for better speech flow
+            cleanText = cleanText.replace(/\n\n/g, '. ');
+            cleanText = cleanText.replace(/\n/g, ', ');
+            
+            // Fix common speech issues
+            cleanText = cleanText.replace(/°C/g, ' degrees Celsius');
+            cleanText = cleanText.replace(/°F/g, ' degrees Fahrenheit');
+            cleanText = cleanText.replace(/m\/s/g, ' meters per second');
+            cleanText = cleanText.replace(/hPa/g, ' hectopascals');
+            cleanText = cleanText.replace(/%/g, ' percent');
+            
+            // Remove emojis for cleaner speech
+            cleanText = cleanText.replace(/[\u{1F600}-\u{1F64F}]|[\u{1F300}-\u{1F5FF}]|[\u{1F680}-\u{1F6FF}]|[\u{1F1E0}-\u{1F1FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]/gu, '');
+            
+            return cleanText;
+        }
+        
+        // Sample weather response with markdown
+        const sampleText = `**Current Weather:**
+- **Temperature:** 25.79°C (feels like 26.38°C)
+- **Conditions:** Broken Clouds
+- **Humidity:** 75%
+- **Wind Speed:** 2 m/s
+
+**Recommendation:** You might want to wear something comfortable with light layers today.`;
+        
+        const cleanedText = cleanTextForSpeech(sampleText);
+        
+        // Display the texts
+        document.getElementById('beforeText').textContent = sampleText;
+        document.getElementById('afterText').textContent = cleanedText;
+        
+        // Speech functions
+        function speakBefore() {
+            const utterance = new SpeechSynthesisUtterance(sampleText);
+            speechSynthesis.speak(utterance);
+        }
+        
+        function speakAfter() {
+            const utterance = new SpeechSynthesisUtterance(cleanedText);
+            speechSynthesis.speak(utterance);
+        }
+        
+        function stopSpeech() {
+            speechSynthesis.cancel();
+        }
+        
+        console.log('Before:', sampleText);
+        console.log('After:', cleanedText);
+    </script>
+</body>
+</html>
